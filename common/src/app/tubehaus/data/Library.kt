@@ -98,6 +98,8 @@ data class Settings(
     val hideLogo: Boolean = false,
     val speed: Float = 1f,
     val backgroundPlay: Boolean = true,
+    /** iOS: continue audio when leaving the app without automatically opening Picture-in-Picture. */
+    val iosBackgroundAudioOnly: Boolean = false,
     /** calm mode: no view counts, no Shorts tab, no autoplay of the next video */
     val calm: Boolean = false,
     val dark: Int = 0,            // 0 follow system, 1 light, 2 dark

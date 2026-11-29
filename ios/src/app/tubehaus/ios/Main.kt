@@ -54,6 +54,7 @@ fun MainViewController(hideBars: (Boolean) -> Unit): UIViewController {
     val platform = IosPlatform()
     platform.hideBars = hideBars
     val state = AppState(platform, Store(platform.dataDir))
+    platform.player.setBackgroundAudioOnly(state.store.settings.value.iosBackgroundAudioOnly)
     app = state
     shared?.let { shared = null; openShared(it) }
     // Control Center and the lock screen: what plays and its buttons
@@ -85,6 +86,9 @@ fun MainViewController(hideBars: (Boolean) -> Unit): UIViewController {
     }
     return ComposeUIViewController {
         val settings by state.store.settings.state.collectAsState()
+        LaunchedEffect(settings.iosBackgroundAudioOnly) {
+            platform.player.setBackgroundAudioOnly(settings.iosBackgroundAudioOnly)
+        }
         // outside full screen the app stays clear of the status bar and the home indicator;
         // the strip behind them takes the theme's background
         val dark = when (settings.dark) { 1 -> false; 2, 3 -> true; else -> isSystemInDarkTheme() }

@@ -47,6 +47,8 @@ import platform.AVKit.AVPictureInPictureController
 import platform.AVFoundation.AVMediaCharacteristicAudible
 import platform.AVFoundation.AVMediaSelectionOption
 import platform.AVFoundation.AVPlayer
+import platform.AVFoundation.AVPlayerAudiovisualBackgroundPlaybackPolicyAutomatic
+import platform.AVFoundation.AVPlayerAudiovisualBackgroundPlaybackPolicyContinuesIfPossible
 import platform.AVFoundation.AVPlayerItem
 import platform.AVFoundation.AVURLAsset
 import platform.AVFoundation.AVPlayerItemStatusFailed
@@ -55,6 +57,7 @@ import platform.AVFoundation.AVPlayerLayer
 import platform.AVFoundation.AVPlayerTimeControlStatusPlaying
 import platform.AVFoundation.AVPlayerTimeControlStatusWaitingToPlayAtSpecifiedRate
 import platform.AVFoundation.appliesMediaSelectionCriteriaAutomatically
+import platform.AVFoundation.audiovisualBackgroundPlaybackPolicy
 import platform.AVFoundation.asset
 import platform.AVFoundation.currentItem
 import platform.AVFoundation.currentTime
@@ -134,7 +137,26 @@ class IosPlayer : VideoPlayer {
      * controller each time the video changed place piled up on the same AVPlayer and fought over it
      * (a black or misplaced picture, PiP that stopped working) after going back and forth a few times.
      */
-    private val picture by lazy { PlayerView(av) }
+    private var backgroundAudioOnly = false
+    private val pictureDelegate = lazy {
+        PlayerView(av).apply {
+            pip?.canStartPictureInPictureAutomaticallyFromInline = !backgroundAudioOnly
+        }
+    }
+    private val picture by pictureDelegate
+
+    /** Preserve the existing player and manual PiP; only change automatic background behavior. */
+    fun setBackgroundAudioOnly(on: Boolean) {
+        if (backgroundAudioOnly == on) return
+        backgroundAudioOnly = on
+        av.audiovisualBackgroundPlaybackPolicy = if (on)
+            AVPlayerAudiovisualBackgroundPlaybackPolicyContinuesIfPossible
+        else
+            AVPlayerAudiovisualBackgroundPlaybackPolicyAutomatic
+        if (pictureDelegate.isInitialized()) {
+            picture.pip?.canStartPictureInPictureAutomaticallyFromInline = !on
+        }
+    }
     /** the places on screen, newest last: the newest one gets the picture */
     private val hosts = ArrayList<PlayerHost>()
 
@@ -433,7 +455,7 @@ private class PlayerHost(private val moved: (PlayerHost, Boolean) -> Unit) : UIV
 
 /**
  * The picture: an AVPlayerLayer that follows the view's size; taps go through to the controls.
- * Going to the home screen while it plays moves the video into a picture-in-picture window.
+ * Automatic picture-in-picture on leaving the app is controlled by IosPlayer.
  */
 private class PlayerView(player: AVPlayer) : UIView(frame = CGRectMake(0.0, 0.0, 0.0, 0.0)) {
     private val picture = AVPlayerLayer.playerLayerWithPlayer(player)

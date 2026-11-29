@@ -496,6 +496,9 @@ private fun SettingsRows(
         if (android) r.row("player", tr("Background play")) {
             Toggle(tr("Background play"), tr("Keep playing with the screen off or in another app"), s.backgroundPlay) { b -> set { it.copy(backgroundPlay = b) } }
         }
+        if (app.platform.name == "ios") r.row("player", tr("Audio only when leaving the app") + " " + tr("Keep playing audio without automatically opening Picture in Picture. You can still open it manually.")) {
+            Toggle(tr("Audio only when leaving the app"), tr("Keep playing audio without automatically opening Picture in Picture. You can still open it manually."), s.iosBackgroundAudioOnly) { b -> set { it.copy(iosBackgroundAudioOnly = b) } }
+        }
         r.row("player", tr("Read further ahead") + " buffer") {
             Toggle(tr("Read further ahead"), tr("About 20 minutes of the video instead of 5, for fewer stops on a fast connection. Uses more memory") +
                 if (android) " " + tr("(from the next start)") else "", s.longBuffer) { b -> set { it.copy(longBuffer = b) } }

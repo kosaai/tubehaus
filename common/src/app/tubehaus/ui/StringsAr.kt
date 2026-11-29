@@ -219,6 +219,8 @@ internal val AR: Map<String, String> by lazy { mapOf(
     "Back" to "رجوع",
     "Forward" to "تقدّم",
     "Background play" to "التشغيل في الخلفية",
+    "Audio only when leaving the app" to "تشغيل الصوت فقط عند مغادرة التطبيق",
+    "Keep playing audio without automatically opening Picture in Picture. You can still open it manually." to "استمرار تشغيل الصوت دون فتح نافذة صورة داخل صورة تلقائياً. يمكنك فتحها يدوياً.",
     "Best available" to "أفضل جودة متاحة",
     "CSV subscriptions (YouTube / Google Takeout format)" to "الاشتراكات بصيغة CSV (تنسيق YouTube / Google Takeout)",
     "Calm mode" to "الوضع الهادئ",
