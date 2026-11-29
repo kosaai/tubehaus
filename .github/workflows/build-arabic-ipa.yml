@@ -1,4 +1,4 @@
-name: Build TubeHaus Arabic IPA
+name: Build Ufuq Tube IPA
 
 # Keep this manual entry point on the default branch; compile the iOS source branch.
 on:
@@ -46,6 +46,7 @@ jobs:
       - name: Generate Xcode project
         run: |
           brew install xcodegen
+          bash ios/app/prepare-brand-icon.sh
           cd ios/app
           xcodegen generate
       - name: Build unsigned iPhone and iPad app
@@ -61,15 +62,17 @@ jobs:
           set -euo pipefail
           app=build/xcode/Build/Products/Release-iphoneos/TubeHaus.app
           test -x "$app/TubeHaus"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$app/Info.plist")" = "أفق تيوب"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")" = "io.github.biolend83.tubehaus"
           lipo "$app/TubeHaus" -verify_arch arm64
           mkdir -p out/Payload
           ditto "$app" out/Payload/TubeHaus.app
-          (cd out && zip -qry TubeHaus-Arabic.ipa Payload && unzip -t TubeHaus-Arabic.ipa)
-          du -h out/TubeHaus-Arabic.ipa
+          (cd out && zip -qry UfuqTube.ipa Payload && unzip -t UfuqTube.ipa)
+          du -h out/UfuqTube.ipa
       - uses: actions/upload-artifact@v4
         with:
-          name: TubeHaus-Arabic-IPA
-          path: out/TubeHaus-Arabic.ipa
+          name: UfuqTube-IPA
+          path: out/UfuqTube.ipa
           if-no-files-found: error
       - name: Upload logs on failure
         if: failure()
