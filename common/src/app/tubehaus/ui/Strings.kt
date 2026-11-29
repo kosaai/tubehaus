@@ -14,7 +14,7 @@ const val BOT_CHECK = "YouTube wants this network to sign in, which it often doe
 
 val LANGS = listOf(
     "en" to "English", "ko" to "한국어", "es" to "Español", "ja" to "日本語", "de" to "Deutsch",
-    "zh" to "简体中文", "pt" to "Português", "fr" to "Français", "ru" to "Русский", "hi" to "हिन्दी", "id" to "Bahasa Indonesia", "tr" to "Türkçe", "bn" to "বাংলা",
+    "zh" to "简体中文", "pt" to "Português", "fr" to "Français", "ru" to "Русский", "hi" to "हिन्दी", "id" to "Bahasa Indonesia", "tr" to "Türkçe", "bn" to "বাংলা", "ar" to "العربية",
 )
 
 fun tr(s: String): String {
@@ -32,6 +32,7 @@ fun tr(s: String): String {
         "id" -> ID[s] ?: s
         "tr" -> TR[s] ?: s
         "bn" -> BN[s] ?: s
+        "ar" -> AR[s] ?: s
         else -> s
     }
 }
