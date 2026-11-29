@@ -1,6 +1,11 @@
 package app.tubehaus.ios
 
 import app.tubehaus.ui.Platform
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.viewinterop.UIKitView
+import platform.UIKit.UIImage
+import platform.UIKit.UIImageView
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
 import okio.Path
@@ -35,6 +40,14 @@ class IosPlatform : Platform {
     override val dataDir: Path = folder(NSApplicationSupportDirectory) / "tubehaus"
     override val cacheDir: Path = folder(NSCachesDirectory)
     override val touch = true
+    override val brandMark: (@Composable (Modifier) -> Unit)? = { modifier ->
+        UIKitView(factory = {
+            UIImageView(frame = CGRectMake(0.0, 0.0, 0.0, 0.0)).apply {
+                image = UIImage.imageNamed("BrandLogo.jpg")
+                userInteractionEnabled = false
+            }
+        }, modifier = modifier)
+    }
 
     init {
         // what nothing else plays: SABR from a hidden page on www.youtube.com, its formats kept in Caches while they play;

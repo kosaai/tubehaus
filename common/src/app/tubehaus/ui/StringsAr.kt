@@ -2,6 +2,9 @@ package app.tubehaus.ui
 
 // Arabic translations. English source keys and interpolation placeholders are preserved.
 internal val AR: Map<String, String> by lazy { mapOf(
+    "Fork developer & contact" to "تطوير النسخة والتواصل",
+    "Original project and license" to "المشروع الأصلي والترخيص",
+    "App name and logo in the top bar" to "اسم التطبيق وشعاره في الأعلى",
     "Flat" to "مسطّح",
     "Bass boost" to "تعزيز الجهير",
     "Treble boost" to "تعزيز الترددات العالية",

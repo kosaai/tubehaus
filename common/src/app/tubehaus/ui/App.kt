@@ -571,9 +571,10 @@ fun HouseMark(modifier: Modifier = Modifier) {
 @Composable
 fun Logo(modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        HouseMark(Modifier.size(width = 26.dp, height = 22.dp))
+        val mark = LocalPlatform.current.brandMark
+        if (mark != null) mark(Modifier.size(40.dp)) else HouseMark(Modifier.size(width = 26.dp, height = 22.dp))
         Spacer(Modifier.width(6.dp))
-        Text("TubeHaus", fontWeight = FontWeight.ExtraBold, fontSize = 19.sp, letterSpacing = (-0.6).sp)
+        Text(brandText("TubeHaus"), fontWeight = FontWeight.ExtraBold, fontSize = 19.sp, letterSpacing = (-0.6).sp)
     }
 }
 

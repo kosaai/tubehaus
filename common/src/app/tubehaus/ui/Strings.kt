@@ -7,7 +7,11 @@ import kotlin.concurrent.Volatile
 
 object L {
     @Volatile var lang = "en"
+    @Volatile var iosBranding = false
 }
+
+/** Presentation only: keep translation keys, engine names and wire identifiers unchanged. */
+fun brandText(s: String): String = if (L.iosBranding) s.replace("TubeHaus", "أفق تيوب") else s
 
 /** YouTube's "Sign in to confirm you're not a bot": it asks that of VPN and data-center addresses */
 const val BOT_CHECK = "YouTube wants this network to sign in, which it often does for VPNs and data centers. Try again without a VPN, or on another network."
@@ -18,8 +22,8 @@ val LANGS = listOf(
 )
 
 fun tr(s: String): String {
-    textOverride(s, L.lang).let { if (it.isNotEmpty()) return it }
-    return when (L.lang) {
+    textOverride(s, L.lang).let { if (it.isNotEmpty()) return brandText(it) }
+    return brandText(when (L.lang) {
         "ko" -> KO[s] ?: s
         "es" -> ES[s] ?: s
         "ja" -> JA[s] ?: s
@@ -34,7 +38,7 @@ fun tr(s: String): String {
         "bn" -> BN[s] ?: s
         "ar" -> AR[s] ?: s
         else -> s
-    }
+    })
 }
 
 /**

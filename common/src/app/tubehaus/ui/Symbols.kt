@@ -20,6 +20,14 @@ class Symbol(val outline: ImageVector, val fill: ImageVector)
 
 private fun pair(name: String, mirror: Boolean, o: String, f: String) = Symbol(sym(name, o, mirror), sym(name + "Fill", f, mirror))
 
+/** Telegram's paper-plane mark, as a vector rather than an emoji. */
+internal val TelegramMark: ImageVector by lazy {
+    ImageVector.Builder("Telegram", 24.dp, 24.dp, 24f, 24f)
+        .addPath(addPathNodes("M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24Z"), fill = SolidColor(Color(0xFF229ED9)))
+        .addPath(addPathNodes("M5.2 11.6l12.7-5c.6-.2 1 .2.8.9l-2.2 10.4c-.2.7-.6.9-1.2.5l-3.4-2.5-1.7 1.6c-.2.2-.3.3-.6.3l.2-3.5 6.4-5.8c.3-.3-.1-.4-.4-.2l-7.9 5-3.4-1.1c-.7-.2-.7-.6.7-.6Z"), fill = SolidColor(Color.White))
+        .build()
+}
+
 object Sym {
     val ChevronRight by lazy { pair("chevron_right", true,
         "M504-480 348-636q-11-11-11-28t11-28q11-11 28-11t28 11l184 184q6 6 8.5 13t2.5 15q0 8-2.5 15t-8.5 13L404-268q-11 11-28 11t-28-11q-11-11-11-28t11-28l156-156Z",

@@ -38,6 +38,7 @@ import app.tubehaus.ui.Screen
 import kotlinx.coroutines.launch
 import app.tubehaus.ui.App
 import app.tubehaus.ui.AppState
+import app.tubehaus.ui.L
 import app.tubehaus.ui.playerKey
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
@@ -51,6 +52,7 @@ import platform.UIKit.UIViewController
  * [hideBars] is called with true in full screen, when the status bar and the home indicator should go.
  */
 fun MainViewController(hideBars: (Boolean) -> Unit): UIViewController {
+    L.iosBranding = true
     val platform = IosPlatform()
     platform.hideBars = hideBars
     val state = AppState(platform, Store(platform.dataDir))
@@ -144,7 +146,7 @@ fun openShared(link: String) {
 private fun writeFolderNote() {
     val path = with(okio.Path.Companion) { (Engine.folder + "/README.txt").toPath() }
     if (okio.FileSystem.SYSTEM.exists(path)) return
-    val note = "TubeHaus keeps its YouTube engine here (engine.js).\n\n" +
+    val note = "أفق تيوب keeps its YouTube engine here (engine.js).\n\n" +
         "The app checks GitHub every few hours and puts a newer engine.js here by itself, so a fix for YouTube\n" +
         "reaches the iPad without reinstalling the app. You can also put an engine.js here yourself: the one\n" +
         "with the higher ENGINE_VERSION (this one or the app's built-in one) is used. Delete it to go back to\n" +

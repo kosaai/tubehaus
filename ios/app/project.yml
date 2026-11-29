@@ -17,6 +17,8 @@ targets:
       - App.swift
       - Translator.swift
       - Assets.xcassets
+      - path: BrandLogo.jpg
+        buildPhase: resources
       # the YouTube engine, built in (a newer one may sit in Files → On My iPad → TubeHaus)
       - path: ../engine/engine.js
         buildPhase: resources

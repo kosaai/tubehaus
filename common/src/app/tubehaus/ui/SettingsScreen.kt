@@ -422,7 +422,7 @@ private fun SettingsRows(
             Toggle(tr("Music tab"), tr("Music in the tabs"), !s.hideMusicTab) { b -> set { it.copy(hideMusicTab = !b) } }
         }
         r.row("display", tr("Logo in the top bar") + " logo") {
-            Toggle(tr("Logo in the top bar"), tr("The TubeHaus name and house at the top"), !s.hideLogo) { b -> set { it.copy(hideLogo = !b) } }
+            Toggle(tr("Logo in the top bar"), tr(if (app.platform.name == "ios") "App name and logo in the top bar" else "The TubeHaus name and house at the top"), !s.hideLogo) { b -> set { it.copy(hideLogo = !b) } }
         }
         // ------------------------------------------------------------------ language
         r.row("language", tr("Language") + " language") { Choice(tr("Language"), LANGS.firstOrNull { it.first == s.lang }?.second ?: "English", LANGS) { c -> set { it.copy(lang = c) } } }
@@ -696,12 +696,32 @@ private fun SettingsRows(
             }
         }
         r.row("about", tr("What's new") + " changelog") { SItem(tr("What's new"), tr("What changed in the last versions")) { app.showWhatsNew() } }
-        r.row("about", "TubeHaus version") {
-            SItem("TubeHaus $VERSION", tr("Everything happens on this device: it talks to YouTube directly, with no TubeHaus server, no account and no tracking. Your library and recommendations never leave it.")) {
-                app.platform.openExternal("https://github.com/biolend83/tubehaus/tree/android-app")
+        r.row("about", brandText("TubeHaus version")) {
+            SItem(brandText("TubeHaus $VERSION"), tr("Everything happens on this device: it talks to YouTube directly, with no TubeHaus server, no account and no tracking. Your library and recommendations never leave it.")) {
+                app.platform.openExternal(if (app.platform.name == "ios") "https://github.com/kosaai/tubehaus/tree/ios-app" else "https://github.com/biolend83/tubehaus/tree/android-app")
             }
         }
-        r.row("about", tr("Source code and updates") + " github") { SItem(tr("Source code and updates"), "github.com/biolend83/tubehaus") { app.platform.openExternal("https://github.com/biolend83/tubehaus/releases") } }
+        r.row("about", tr("Source code and updates") + " github") {
+            val fork = app.platform.name == "ios"
+            SItem(tr("Source code and updates"), if (fork) "github.com/kosaai/tubehaus" else "github.com/biolend83/tubehaus") {
+                app.platform.openExternal(if (fork) "https://github.com/kosaai/tubehaus/actions/workflows/build-arabic-ipa.yml" else "https://github.com/biolend83/tubehaus/releases")
+            }
+        }
+        if (app.platform.name == "ios") {
+            r.row("about", tr("Fork developer & contact") + " Telegram @aboluai1") {
+                Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable { app.platform.openExternal("https://t.me/aboluai1") }
+                    .padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(TelegramMark, "Telegram", Modifier.size(28.dp), tint = Color.Unspecified)
+                    Spacer(Modifier.width(12.dp))
+                    Words(tr("Fork developer & contact"), "@aboluai1", Modifier.weight(1f))
+                }
+            }
+            r.row("about", tr("Original project and license")) {
+                SItem(tr("Original project and license"), "TubeHaus · biolend83 · GPL-3.0") {
+                    app.platform.openExternal("https://github.com/biolend83/tubehaus")
+                }
+            }
+        }
         r.row("about", tr("Disclaimer")) { SItem(tr("Disclaimer"), tr("TubeHaus is independent, free, open-source software, not affiliated with YouTube or Google. It doesn't host any videos and comes with no warranty. Downloaded videos are for your own viewing: sharing or re-uploading them is your own responsibility. Use it in line with your local laws and the terms of the services it connects to.")) { app.platform.openExternal("https://github.com/biolend83/tubehaus#disclaimer") } }
         if (q.isNotEmpty() && r.count == 0) item { Empty(tr("No setting matches \"{q}\"").replace("{q}", q)) }
     }
