@@ -1,0 +1,82 @@
+name: Build TubeHaus Arabic IPA
+
+# Keep this manual entry point on the default branch; compile the iOS source branch.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tubehaus-arabic-ipa
+  cancel-in-progress: false
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx5g -Dkotlin.daemon.jvm.options=-Xmx2g
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - name: Checkout Arabic iOS sources
+        uses: actions/checkout@v4
+        with:
+          ref: ios-app
+          persist-credentials: false
+      - name: Verify source and toolchain
+        run: |
+          set -euo pipefail
+          git log -1 --oneline
+          test "$(uname -m)" = arm64
+          xcodebuild -version
+          test -f common/src/app/tubehaus/ui/StringsAr.kt
+          grep -F '"ar" -> AR[s] ?: s' common/src/app/tubehaus/ui/Strings.kt
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build Kotlin iOS arm64 framework
+        run: |
+          set -euo pipefail
+          ./gradlew :ios:linkReleaseFrameworkIosArm64 --no-configuration-cache --stacktrace 2>&1 | tee kotlin-build.log
+          mkdir -p ios/build/kit
+          cp -R ios/build/bin/iosArm64/releaseFramework/TubeHausKit.framework ios/build/kit/
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          cd ios/app
+          xcodegen generate
+      - name: Build unsigned iPhone and iPad app
+        run: |
+          set -euo pipefail
+          xcodebuild -project ios/app/TubeHaus.xcodeproj -scheme TubeHaus \
+            -sdk iphoneos -destination 'generic/platform=iOS' -configuration Release \
+            -derivedDataPath build/xcode ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build \
+            2>&1 | tee xcode-build.log
+      - name: Package and verify IPA
+        run: |
+          set -euo pipefail
+          app=build/xcode/Build/Products/Release-iphoneos/TubeHaus.app
+          test -x "$app/TubeHaus"
+          lipo -verify_arch arm64 "$app/TubeHaus"
+          mkdir -p out/Payload
+          ditto "$app" out/Payload/TubeHaus.app
+          (cd out && zip -qry TubeHaus-Arabic.ipa Payload && unzip -t TubeHaus-Arabic.ipa)
+          du -h out/TubeHaus-Arabic.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TubeHaus-Arabic-IPA
+          path: out/TubeHaus-Arabic.ipa
+          if-no-files-found: error
+      - name: Upload logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TubeHaus-build-logs
+          path: |
+            kotlin-build.log
+            xcode-build.log
+          if-no-files-found: ignore
