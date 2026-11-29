@@ -1056,74 +1056,79 @@ internal fun Track(
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val active = hover || held != null
     val shown = held ?: value
-    BoxWithConstraints(
-        modifier.height(24.dp)
-            .semantics {
-                if (label.isNotEmpty()) contentDescription = label
-                if (state.isNotEmpty()) stateDescription = state
-                progressBarRangeInfo = ProgressBarRangeInfo(value.coerceIn(0f, 1f), 0f..1f)
-                setProgress { v -> val f = v.coerceIn(0f, 1f); onDrag(f); onDone(f); true }
-            }
-            .pointerInput(Unit) {
-                awaitPointerEventScope {
-                    while (true) {
-                        when (awaitPointerEvent(PointerEventPass.Initial).type) {
-                            PointerEventType.Enter -> hover = true
-                            PointerEventType.Exit -> hover = false
+    // Media time advances left to right, matching physical touch coordinates.
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
+    ) {
+        BoxWithConstraints(
+            modifier.height(24.dp)
+                .semantics {
+                    if (label.isNotEmpty()) contentDescription = label
+                    if (state.isNotEmpty()) stateDescription = state
+                    progressBarRangeInfo = ProgressBarRangeInfo(value.coerceIn(0f, 1f), 0f..1f)
+                    setProgress { v -> val f = v.coerceIn(0f, 1f); onDrag(f); onDone(f); true }
+                }
+                .pointerInput(Unit) {
+                    awaitPointerEventScope {
+                        while (true) {
+                            when (awaitPointerEvent(PointerEventPass.Initial).type) {
+                                PointerEventType.Enter -> hover = true
+                                PointerEventType.Exit -> hover = false
+                            }
                         }
                     }
                 }
-            }
-            .pointerInput(Unit) {
-                fun at(x: Float) = (x / size.width).coerceIn(0f, 1f)
-                awaitEachGesture {
-                    val down = awaitFirstDown()
-                    down.consume()
-                    var f = at(down.position.x)
-                    held = f; onDrag(f)
-                    if (down.type == androidx.compose.ui.input.pointer.PointerType.Touch) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.GestureThresholdActivate)
-                    while (true) {
-                        val e = awaitPointerEvent()
-                        val c = e.changes.firstOrNull { it.id == down.id } ?: break
-                        if (!c.pressed) break
-                        c.consume()
-                        f = at(c.position.x)
+                .pointerInput(Unit) {
+                    fun at(x: Float) = (x / size.width).coerceIn(0f, 1f)
+                    awaitEachGesture {
+                        val down = awaitFirstDown()
+                        down.consume()
+                        var f = at(down.position.x)
                         held = f; onDrag(f)
+                        if (down.type == androidx.compose.ui.input.pointer.PointerType.Touch) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.GestureThresholdActivate)
+                        while (true) {
+                            val e = awaitPointerEvent()
+                            val c = e.changes.firstOrNull { it.id == down.id } ?: break
+                            if (!c.pressed) break
+                            c.consume()
+                            f = at(c.position.x)
+                            held = f; onDrag(f)
+                        }
+                        held = null
+                        onDone(f)
                     }
-                    held = null
-                    onDone(f)
-                }
-            },
-        contentAlignment = Alignment.CenterStart,
-    ) {
-        val thick by androidx.compose.animation.core.animateDpAsState(if (active) 5.dp else 3.dp, androidx.compose.animation.core.spring(stiffness = 600f))
-        val wide = maxWidth
-        // "Most replayed": YouTube's wave standing on the bar while the pointer is on it or a finger drags
-        if (heat.size >= 2) {
-            val grow by animateFloatAsState(if (active) 1f else 0f, tween(180))
-            if (grow > 0f) Canvas(
-                Modifier.fillMaxWidth(heatSpan.coerceIn(0.05f, 1f)).requiredHeight(HEAT_H).offset(y = -(HEAT_H / 2 + thick / 2))
-                    .graphicsLayer { alpha = grow; scaleY = 0.3f + 0.7f * grow; transformOrigin = TransformOrigin(0.5f, 1f) },
-            ) { drawPath(heatPath(heat, size), Color(0x47FFFFFF)) }
-        }
-        Box(Modifier.fillMaxWidth().height(thick).let { if (rounded) it.clip(RoundedCornerShape(50)) else it }.background(rail)) {
-            if (buffered > 0f) Box(Modifier.fillMaxWidth(buffered).height(thick).background(Color(0x77FFFFFF)))
-            Box(Modifier.fillMaxWidth(shown).height(thick).background(color))
-            for ((r, c) in spans) {
-                val a = r.start.coerceIn(0f, 1f)
-                Box(Modifier.offset(x = wide * a).width(maxOf(3.dp, wide * (r.endInclusive.coerceIn(a, 1f) - a))).height(thick).background(c))
+                },
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            val thick by androidx.compose.animation.core.animateDpAsState(if (active) 5.dp else 3.dp, androidx.compose.animation.core.spring(stiffness = 600f))
+            val wide = maxWidth
+            // "Most replayed": YouTube's wave standing on the bar while the pointer is on it or a finger drags
+            if (heat.size >= 2) {
+                val grow by animateFloatAsState(if (active) 1f else 0f, tween(180))
+                if (grow > 0f) Canvas(
+                    Modifier.fillMaxWidth(heatSpan.coerceIn(0.05f, 1f)).requiredHeight(HEAT_H).offset(y = -(HEAT_H / 2 + thick / 2))
+                        .graphicsLayer { alpha = grow; scaleY = 0.3f + 0.7f * grow; transformOrigin = TransformOrigin(0.5f, 1f) },
+                ) { drawPath(heatPath(heat, size), Color(0x47FFFFFF)) }
             }
-            for (m in marks) if (m in 0.01f..0.99f) Box(Modifier.offset(x = wide * m - 1.dp).width(2.dp).height(thick).background(Color(0xCC000000)))
+            Box(Modifier.fillMaxWidth().height(thick).let { if (rounded) it.clip(RoundedCornerShape(50)) else it }.background(rail)) {
+                if (buffered > 0f) Box(Modifier.fillMaxWidth(buffered).height(thick).background(Color(0x77FFFFFF)))
+                Box(Modifier.fillMaxWidth(shown).height(thick).background(color))
+                for ((r, c) in spans) {
+                    val a = r.start.coerceIn(0f, 1f)
+                    Box(Modifier.offset(x = wide * a).width(maxOf(3.dp, wide * (r.endInclusive.coerceIn(a, 1f) - a))).height(thick).background(c))
+                }
+                for (m in marks) if (m in 0.01f..0.99f) Box(Modifier.offset(x = wide * m - 1.dp).width(2.dp).height(thick).background(Color(0xCC000000)))
+            }
+            val full = constraints.maxWidth
+            val h = held
+            if (above != null && h != null) Box(Modifier.layout { m, _ ->
+                val p = m.measure(Constraints())
+                layout(0, 0) { p.place((full * h - p.width / 2f).toInt().coerceIn(0, maxOf(0, full - p.width)), -p.height - 16.dp.roundToPx()) }
+            }) { above(h) }
+            // the handle: 12dp, 20dp while dragging (YouTube's sizes)
+            val knob by androidx.compose.animation.core.animateDpAsState(if (held != null) 20.dp else if (active) 14.dp else 12.dp, androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 700f))
+            Box(Modifier.offset(x = maxWidth * shown - knob / 2).size(knob).background(color, CircleShape))
         }
-        val full = constraints.maxWidth
-        val h = held
-        if (above != null && h != null) Box(Modifier.layout { m, _ ->
-            val p = m.measure(Constraints())
-            layout(0, 0) { p.place((full * h - p.width / 2f).toInt().coerceIn(0, maxOf(0, full - p.width)), -p.height - 16.dp.roundToPx()) }
-        }) { above(h) }
-        // the handle: 12dp, 20dp while dragging (YouTube's sizes)
-        val knob by androidx.compose.animation.core.animateDpAsState(if (held != null) 20.dp else if (active) 14.dp else 12.dp, androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 700f))
-        Box(Modifier.offset(x = maxWidth * shown - knob / 2).size(knob).background(color, CircleShape))
     }
 }
 
