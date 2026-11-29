@@ -61,7 +61,7 @@ jobs:
           set -euo pipefail
           app=build/xcode/Build/Products/Release-iphoneos/TubeHaus.app
           test -x "$app/TubeHaus"
-          lipo -verify_arch arm64 "$app/TubeHaus"
+          lipo "$app/TubeHaus" -verify_arch arm64
           mkdir -p out/Payload
           ditto "$app" out/Payload/TubeHaus.app
           (cd out && zip -qry TubeHaus-Arabic.ipa Payload && unzip -t TubeHaus-Arabic.ipa)
